@@ -1,8 +1,3 @@
--- lua/plugins/lsp.lua
--- Neovim 0.12: LSP, completion, snippets
--- Languages: Rust, Python, Java, C/C++
-
--- Language servers (installed by mason, configured below)
 local servers = {
   rust_analyzer = {
     settings = {
@@ -30,16 +25,13 @@ local servers = {
 }
 
 return {
-  ---------------------------------------------------------------------------
-  -- Completion
-  ---------------------------------------------------------------------------
+  -- completion
   {
     "saghen/blink.cmp",
     version = "1.*",
     event = { "InsertEnter", "CmdlineEnter" },
     dependencies = { "rafamadriz/friendly-snippets" },
     opts = {
-      -- Tab: accept / jump snippet, <C-space>: menu and docs toggle
       keymap = { preset = "super-tab" },
 
       appearance = { nerd_font_variant = "mono" },
@@ -48,7 +40,6 @@ return {
         ghost_text = { enabled = true },
         list = { selection = { preselect = true, auto_insert = false } },
 
-        -- Icon | label + detail | kind + source
         menu = {
           border = "rounded",
           draw = {
@@ -60,8 +51,7 @@ return {
             },
           },
         },
-
-        -- Documentation next to the selected item
+        
         documentation = {
           auto_show = true,
           auto_show_delay_ms = 150,
@@ -74,19 +64,14 @@ return {
       sources = { default = { "lsp", "path", "snippets", "buffer" } },
     },
   },
-
-  ---------------------------------------------------------------------------
-  -- Mason
-  ---------------------------------------------------------------------------
+  -- mason
   {
     "mason-org/mason.nvim",
     cmd = "Mason",
     opts = { ui = { border = "rounded" } },
   },
 
-  ---------------------------------------------------------------------------
-  -- LSP
-  ---------------------------------------------------------------------------
+  -- lsp
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
@@ -96,23 +81,21 @@ return {
       "mason-org/mason-lspconfig.nvim",
     },
     config = function()
-      -- Shared settings
       vim.lsp.config("*", {
         capabilities = require("blink.cmp").get_lsp_capabilities(),
       })
 
-      -- Per-server settings
+      -- per-server settings
       for name, config in pairs(servers) do
         vim.lsp.config(name, config)
       end
 
-      -- Install and enable servers
       require("mason-lspconfig").setup({
         ensure_installed = vim.tbl_keys(servers),
         automatic_enable = true,
       })
 
-      -- UI
+      -- ui
       vim.o.winborder = "rounded"
       vim.diagnostic.config({
         virtual_text = true,
@@ -120,7 +103,7 @@ return {
         float = { border = "rounded", source = true },
       })
 
-      -- Keymaps (only in buffers with an attached LSP)
+      -- keymaps (only in buffers with an attached lsp)
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
         callback = function(ev)
